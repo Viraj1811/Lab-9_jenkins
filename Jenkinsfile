@@ -5,31 +5,30 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Checking out source code from GitHub...'
+                echo 'Checking out code from GitHub...'
                 checkout scm
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building HTML project...'
-                sh 'ls -la'
-                sh 'test -f index.html'
+                echo 'Checking HTML project...'
+                bat 'dir'
+                bat 'if exist index.html (echo index.html found) else (exit /b 1)'
             }
         }
 
         stage('Validate HTML') {
             steps {
-                echo 'Validating HTML file...'
-                sh 'grep -q "<html" index.html'
-                sh 'grep -q "</html>" index.html'
-                sh 'grep -q "<h1>" index.html'
+                echo 'Validating index.html...'
+                bat 'findstr /C:"<html>" index.html'
+                bat 'findstr /C:"</html>" index.html'
+                bat 'findstr /C:"<h1>" index.html'
             }
         }
 
         stage('Archive') {
             steps {
-                echo 'Archiving index.html...'
                 archiveArtifacts artifacts: 'index.html', fingerprint: true
             }
         }
@@ -37,11 +36,11 @@ pipeline {
 
     post {
         success {
-            echo 'CI Pipeline completed successfully!'
+            echo 'Lab 9 CI Pipeline completed successfully!'
         }
 
         failure {
-            echo 'CI Pipeline failed.'
+            echo 'Lab 9 CI Pipeline failed.'
         }
     }
 }
